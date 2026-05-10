@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "request-headers",
+  "description": "Standard HTTP request headers required on all API calls",
+  "type": "object",
+  "required": [
+    "x-channel-id"
+  ],
+  "properties": {
+    "Authorization": {
+      "type": "string"
+    },
+    "x-channel-id": {
+      "type": "string",
+      "default": "WEB",
+      "description": "Originating channel. Example values: 'AND', 'WEB', 'POS', 'IOS'"
+    },
+    "x-api-key": {
+      "type": "string"
+    }
+  }
+}

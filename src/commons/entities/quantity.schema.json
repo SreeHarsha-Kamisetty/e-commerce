@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "quantity",
+  "description": "Standard quantity entity with value and unit of measure",
+  "type": "object",
+  "required": [
+    "quantity_number",
+    "quantity_uom"
+  ],
+  "properties": {
+    "quantity_number": {
+      "type": "number"
+    },
+    "quantity_uom": {
+      "type": "string",
+      "description": "Unit of measure, e.g. 'kg', 'pcs', 'ltr'"
+    }
+  }
+}

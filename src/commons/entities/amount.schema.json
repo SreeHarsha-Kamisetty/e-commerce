@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "amount",
+  "description": "Standard money amount entity used across all domains",
+  "type": "object",
+  "required": ["currency", "cent_amount", "fraction"],
+  "properties": {
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 currency code, e.g. 'USD', 'EUR'"
+    },
+    "cent_amount": {
+      "type": "integer",
+      "description": "Amount in smallest currency unit (cents)"
+    },
+    "fraction": {
+      "type": "integer",
+      "description": "Decimal places for the currency, e.g. 2 for USD"
+    }
+  }
+}

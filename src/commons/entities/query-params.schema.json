@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "query-params",
+  "description": "Standard query parameters shared across all list/get endpoints",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string"
+    }
+  }
+}

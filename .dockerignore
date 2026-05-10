@@ -1,0 +1,16 @@
+.github
+.vscode
+.husky
+.eslintrc.json
+
+node_modules
+deployment
+coverage
+**/__mocks__
+**/__tests__
+
+npm-debug.log
+README.md
+.env.example
+.prettierrc
+.vscode
