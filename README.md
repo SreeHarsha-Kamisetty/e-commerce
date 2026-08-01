@@ -3,6 +3,8 @@
 Production-oriented Fastify boilerplate using a modular monolith layout:
 `routes -> handlers -> services -> repository`.
 
+> **E-commerce service is built on top of this boilerplate.** See [`docs/ECOMMERCE.md`](docs/ECOMMERCE.md) for the customer/catalog/price/product/cart/order/payment/invoice flow, endpoint reference, JWT auth, and the Postman collection at [`docs/postman/ecommerce.postman_collection.json`](docs/postman/ecommerce.postman_collection.json).
+
 ## Tech Stack
 - Node.js 22+
 - Fastify 5

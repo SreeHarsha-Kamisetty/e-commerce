@@ -23,8 +23,8 @@ exports.envSchema = {
     DB_STATEMENT_TIMEOUT: { type: "integer", default: 30000 },
 
     AUTH_TOKEN: { type: "string" },
-    JWT_SECRET_KEY: { type: "string" },
-    AUTH_TOKEN_TTL: { type: "string" },
+    JWT_SECRET_KEY: { type: "string", default: "change-me-in-production" },
+    AUTH_TOKEN_TTL: { type: "string", default: "7d" },
     STATIC_AUTH_TOKEN: { type: "string" },
 
     APPLICATION_BASE_URL: { type: "string" },

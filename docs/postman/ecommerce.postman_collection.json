@@ -1,0 +1,325 @@
+{
+  "info": {
+    "name": "E-commerce API",
+    "description": "Fastify modular monolith — customer, catalog, price, product, cart, order, payment, invoice. JWT auth via /customer/login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:4444" },
+    { "key": "access_token", "value": "" },
+    { "key": "product_id", "value": "" },
+    { "key": "order_id", "value": "" },
+    { "key": "invoice_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/customer/signup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\",\n  \"customer_name\": \"Alice\",\n  \"phone_number\": \"+15551112222\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('access_token', json.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/customer/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('access_token', json.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/customer/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog (admin)",
+      "item": [
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/catalog/product",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-001\",\n  \"name\": \"Wireless Headphones\",\n  \"description\": \"Over-ear wireless headphones with noise cancellation\",\n  \"brand\": \"Acme\",\n  \"category\": \"audio\",\n  \"image_url\": \"https://example.com/img/hp.jpg\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.product_id) pm.collectionVariables.set('product_id', json.product_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/catalog/product?limit=20&offset=0"
+          }
+        },
+        {
+          "name": "Get product",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/catalog/product/{{product_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Price (admin)",
+      "item": [
+        {
+          "name": "Set price",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/price",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"currency\": \"USD\",\n  \"cent_amount\": 12999,\n  \"fraction\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Get price",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/price/product/{{product_id}}?currency=USD"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product (storefront)",
+      "item": [
+        {
+          "name": "PLP — list",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/product?currency=USD&limit=20&offset=0"
+          }
+        },
+        {
+          "name": "Search",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/product/search?q=headphones&currency=USD"
+          }
+        },
+        {
+          "name": "PDP — detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/product/{{product_id}}?currency=USD"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Add to cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/cart/item",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 2,\n  \"currency\": \"USD\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get cart",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/cart"
+          }
+        },
+        {
+          "name": "Remove from cart",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/cart/item/{{product_id}}"
+          }
+        },
+        {
+          "name": "Clear cart",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/cart"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "item": [
+        {
+          "name": "Place order (from cart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/order"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.order_id) pm.collectionVariables.set('order_id', json.order_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/order?limit=20&offset=0"
+          }
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/order/{{order_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "item": [
+        {
+          "name": "Pay for order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-channel-id", "value": "WEB" }
+            ],
+            "url": "{{base_url}}/api/v1/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"method\": \"CARD\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.invoice && json.invoice.invoice_id) pm.collectionVariables.set('invoice_id', json.invoice.invoice_id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invoice",
+      "item": [
+        {
+          "name": "Get invoice by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/invoice/{{invoice_id}}"
+          }
+        },
+        {
+          "name": "Get invoice by order id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-channel-id", "value": "WEB" }],
+            "url": "{{base_url}}/api/v1/invoice/order/{{order_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}

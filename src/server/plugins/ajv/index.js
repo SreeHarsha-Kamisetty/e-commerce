@@ -11,7 +11,12 @@ const addFormats = require("ajv-formats");
 const defaultAjvSettngs = {
   allErrors: true,
   removeAdditional: false,
-  useDefaults: true
+  useDefaults: true,
+  // Querystring + path params arrive as strings; coerce them against the
+  // declared `type` (integer/number/boolean) so `?limit=20` validates as 20.
+  // "array" is Fastify's recommended value — same as `true` but also handles
+  // single-value → array coercion for repeated params.
+  coerceTypes: "array"
 };
 const defaultKeywords = ["transform", "uniqueItemProperties"];
 

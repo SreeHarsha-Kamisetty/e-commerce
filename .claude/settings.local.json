@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(node scripts/generate-products-csv.js)",
+      "WebFetch(domain:www.kpnfresh.com)",
+      "Bash(curl -sSL -A \"Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) Chrome/120.0\" \"https://www.kpnfresh.com/sitemap.xml\" -o /tmp/kpn_sitemap.xml -w \"HTTP %{http_code}  size %{size_download} bytes\\\\n\")",
+      "Bash(curl -sSL -A \"Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) Chrome/120.0\" \"https://www.kpnfresh.com/apple-washington/p/120\" -o /tmp/kpn_product.html -w \"HTTP %{http_code}  size %{size_download} bytes\\\\n\")",
+      "Bash(node *)",
+      "Bash(curl -sSL -A \"Mozilla/5.0\" \"https://www.kpnfresh.com/apple-washington/p/120\" -o /c/Users/sreeh/Desktop/development/e-commerce/.scrape/p.html)",
+      "Bash(curl -sSL -A \"Mozilla/5.0\" \"https://www.kpnfresh.com/banana-robusta-vazhaapazham/p/10000124\" -o /c/Users/sreeh/Desktop/development/e-commerce/.scrape/p2.html)",
+      "Bash(curl -sSL -A \"Mozilla/5.0\" \"https://www.kpnfresh.com/fresh-fruits/c/1_10\" -o /c/Users/sreeh/Desktop/development/e-commerce/.scrape/cat.html)",
+      "Bash(npm install *)",
+      "Bash(curl -sSf -o NUL -w \"HTTP %{http_code}\\\\n\" -m 3 \"http://localhost:4444/health\")"
+    ]
+  }
+}

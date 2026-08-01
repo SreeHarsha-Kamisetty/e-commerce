@@ -13,6 +13,14 @@ const { knexConfig } = require("../config/index");
 
 const userRoutes = require("./modules/user/routes");
 const auditLogRoutes = require("./modules/audit-log/routes");
+const customerRoutes = require("./modules/customer/routes");
+const catalogRoutes = require("./modules/catalog/routes");
+const priceRoutes = require("./modules/price/routes");
+const productRoutes = require("./modules/product/routes");
+const cartRoutes = require("./modules/cart/routes");
+const orderRoutes = require("./modules/order/routes");
+const paymentRoutes = require("./modules/payment/routes");
+const invoiceRoutes = require("./modules/invoice/routes");
 
 // PLUGINS
 const ajv = require("./server/plugins/ajv");
@@ -75,6 +83,14 @@ async function create() {
   // ROUTES
   await fastify.register(userRoutes, { prefix: "/api/v1" });
   await fastify.register(auditLogRoutes, { prefix: "/api/v1" });
+  await fastify.register(customerRoutes, { prefix: "/api/v1" });
+  await fastify.register(catalogRoutes, { prefix: "/api/v1" });
+  await fastify.register(priceRoutes, { prefix: "/api/v1" });
+  await fastify.register(productRoutes, { prefix: "/api/v1" });
+  await fastify.register(cartRoutes, { prefix: "/api/v1" });
+  await fastify.register(orderRoutes, { prefix: "/api/v1" });
+  await fastify.register(paymentRoutes, { prefix: "/api/v1" });
+  await fastify.register(invoiceRoutes, { prefix: "/api/v1" });
 
   // Fastify-metrics
   if (process.env.NODE_ENV !== "test") {

@@ -2,11 +2,10 @@ const { OK } = require("http-status-codes").StatusCodes;
 const { createUserService } = require("../services");
 
 const createUserHandler = fastify => async (request, reply) => {
-  const { logTrace, body, params, query } = request;
   const response = await createUserService({
     fastify,
-    logTrace,
-    input: { ...body, ...params, ...query }
+    input: { ...request.body },
+    headers: request.headers
   });
   return reply.code(OK).send(response);
 };

@@ -1,28 +1,48 @@
 const { logQuery } = require("../../commons/utils/common");
-const { USER } = require("./model");
+const { USER, ENTITY_STATUS } = require("./model");
 
 function UserRepo() {
   async function getUser({ input = {} }) {
     const knex = this;
-    const { filters = {}, fieldsToReturn = "*" } = input;
+    const { filters = {}, fieldsToReturn = "*", includeDeleted = false } = input;
     const { where: whereClause } = filters;
     const query = knex(USER.NAME).select(fieldsToReturn);
-    if (whereClause) {
-      query.where(whereClause);
-    }
+    if (whereClause) query.where(whereClause);
+    if (!includeDeleted) query.whereNot(USER.COLUMNS.STATUS, ENTITY_STATUS.DELETED);
     logQuery({ query, context: "Get User" });
     const [user] = await query;
     return user;
   }
 
+  async function listUsers({ input = {} }) {
+    const knex = this;
+    const { filters = {}, limit = 50, offset = 0 } = input;
+    const query = knex(USER.NAME)
+      .select("*")
+      .whereNot(USER.COLUMNS.STATUS, ENTITY_STATUS.DELETED)
+      .orderBy(USER.COLUMNS.CREATED_AT, "desc")
+      .limit(limit)
+      .offset(offset);
+    if (filters.where) query.where(filters.where);
+    logQuery({ query, context: "List Users" });
+    return query;
+  }
+
+  async function countUsers({ input = {} }) {
+    const knex = this;
+    const { filters = {} } = input;
+    const query = knex(USER.NAME)
+      .count({ count: "*" })
+      .whereNot(USER.COLUMNS.STATUS, ENTITY_STATUS.DELETED);
+    if (filters.where) query.where(filters.where);
+    logQuery({ query, context: "Count Users" });
+    const [row] = await query;
+    return Number(row.count);
+  }
+
   async function createUser({ input }) {
     const knex = this;
-    const { audit, updated_audit, ...user } = input;
-    const query = knex(USER.NAME)
-      .returning("*")
-      .insert({ ...user, ...audit })
-      .onConflict(USER.COLUMNS.PHONE_NUMBER)
-      .merge({ ...user, ...updated_audit });
+    const query = knex(USER.NAME).returning("*").insert(input);
     logQuery({ query, context: "Create User" });
     const [createdUser] = await query;
     return createdUser;
@@ -30,40 +50,15 @@ function UserRepo() {
 
   async function updateUser({ input = {} }) {
     const knex = this;
-    const { user, filters = {} } = input;
-    const { where: whereClause } = filters;
-    const query = knex(USER.NAME).returning("*").update(user);
-    if (whereClause) {
-      query.where(whereClause);
-    }
+    const { filters = {}, update } = input;
+    const query = knex(USER.NAME).returning("*").update(update);
+    if (filters.where) query.where(filters.where);
     logQuery({ query, context: "Update User" });
     const [updatedUser] = await query;
     return updatedUser;
   }
 
-  // eslint-disable-next-line complexity
-  async function deleteUser({ input = {} }) {
-    const knex = this;
-    const { filters = {} } = input;
-    const { where: whereClause, whereIn: whereInClause } = filters;
-    const query = knex(USER.NAME).delete();
-    if (whereClause) {
-      query.where(whereClause);
-    }
-    if (whereInClause?.columns && whereInClause?.values) {
-      query.whereIn(whereInClause.columns, whereInClause.values);
-    }
-    logQuery({ query, context: "Delete User" });
-    const deletedUser = await query;
-    return deletedUser;
-  }
-
-  return {
-    getUser,
-    createUser,
-    updateUser,
-    deleteUser
-  };
+  return { getUser, listUsers, countUsers, createUser, updateUser };
 }
 
 module.exports = { UserRepo };

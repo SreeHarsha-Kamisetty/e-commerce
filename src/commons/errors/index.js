@@ -1,30 +1,21 @@
 const ErrorCodes = require("./error-codes");
 const { CustomError } = require("../../server/error-handler");
 
+const fromCode = (codeKey, overrides = {}) => {
+  const def = ErrorCodes[codeKey];
+  return CustomError.create({
+    httpCode: overrides.httpCode || def.httpStatusCode,
+    message: overrides.message || def.message,
+    title: overrides.title || def.title,
+    code: overrides.code || def.code,
+    property: overrides.property
+  });
+};
+
 module.exports = {
-  AuthenticationError: () =>
-    CustomError.create({
-      httpCode: ErrorCodes.AUTHENTICATION_ERROR.httpStatusCode,
-      message: ErrorCodes.AUTHENTICATION_ERROR.message,
-      title: ErrorCodes.AUTHENTICATION_ERROR.title,
-      code: ErrorCodes.AUTHENTICATION_ERROR.code
-    }),
-
-  AuthorisationError: () =>
-    CustomError.create({
-      httpCode: ErrorCodes.AUTHORISATION_ERROR.httpStatusCode,
-      message: ErrorCodes.AUTHORISATION_ERROR.message,
-      title: ErrorCodes.AUTHORISATION_ERROR.title,
-      code: ErrorCodes.AUTHORISATION_ERROR.code
-    }),
-
-  ActionNotAllowedError: () =>
-    CustomError.create({
-      httpCode: ErrorCodes.ACTION_NOT_ALLOWED_ERROR.httpStatusCode,
-      message: ErrorCodes.ACTION_NOT_ALLOWED_ERROR.message,
-      title: ErrorCodes.ACTION_NOT_ALLOWED_ERROR.title,
-      code: ErrorCodes.ACTION_NOT_ALLOWED_ERROR.code
-    }),
+  AuthenticationError: () => fromCode("AUTHENTICATION_ERROR"),
+  AuthorisationError: () => fromCode("AUTHORISATION_ERROR"),
+  ActionNotAllowedError: () => fromCode("ACTION_NOT_ALLOWED_ERROR"),
 
   DownstreamServiceNetworkError: error =>
     CustomError.create({
@@ -36,11 +27,16 @@ module.exports = {
     }),
 
   AuditLogValidationError: ({ message, property }) =>
-    CustomError.create({
-      httpCode: ErrorCodes.AUDIT_LOG_VALIDATION_ERROR.httpStatusCode,
-      message,
-      property,
-      title: ErrorCodes.AUDIT_LOG_VALIDATION_ERROR.title,
-      code: ErrorCodes.AUDIT_LOG_VALIDATION_ERROR.code
-    })
+    fromCode("AUDIT_LOG_VALIDATION_ERROR", { message, property }),
+
+  ResourceNotFoundError: ({ message, property } = {}) =>
+    fromCode("RESOURCE_NOT_FOUND", { message, property }),
+
+  ResourceConflictError: ({ message, property } = {}) =>
+    fromCode("RESOURCE_CONFLICT", { message, property }),
+
+  InvalidCredentialsError: () => fromCode("INVALID_CREDENTIALS"),
+
+  ValidationError: ({ message, property } = {}) =>
+    fromCode("VALIDATION_ERROR", { message, property })
 };
